@@ -1,0 +1,929 @@
+{
+  "cases": {
+    "a1_fullSet_oneKey_ok": {
+      "description": "Signer authorizes {K1}; VERIFY approves payment; body succeeds. K1 exhausted.",
+      "group": "auth",
+      "post": {
+        "nonceManagerStorage": {
+          "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5": "0xffffffffffffffff"
+        }
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Single-use-key applications, such as nullifiers, MUST authenticate at least (sender, nonce_keys_hash, nonce_seq == MAX_NONCE_SEQ) in VERIFY and SHOULD bind the canonical signature hash via TXPARAM(0x08).",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": 0,
+            "consumed": [
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000001111",
+                "slot": "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              }
+            ],
+            "decodes": true,
+            "revertedFrames": [],
+            "statefullyValid": true,
+            "txValid": true,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111"
+            ],
+            "nonce_keys_hash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "a2_fullSet_twoKeys_ok": {
+      "description": "Signer authorizes {K1,K2}; both keys exhausted by one payment approval.",
+      "group": "auth",
+      "post": {
+        "nonceManagerStorage": {
+          "0x14f025d6e7dc6691ba526e1dee72ccb2740a17cef5541080c9cfa946da738de3": "0xffffffffffffffff",
+          "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5": "0xffffffffffffffff"
+        }
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Single-use-key applications, such as nullifiers, MUST authenticate at least (sender, nonce_keys_hash, nonce_seq == MAX_NONCE_SEQ) in VERIFY and SHOULD bind the canonical signature hash via TXPARAM(0x08).",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": 0,
+            "consumed": [
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000001111",
+                "slot": "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              },
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000002222",
+                "slot": "0x14f025d6e7dc6691ba526e1dee72ccb2740a17cef5541080c9cfa946da738de3",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              }
+            ],
+            "decodes": true,
+            "revertedFrames": [],
+            "statefullyValid": true,
+            "txValid": true,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111",
+              "0x2222"
+            ],
+            "nonce_keys_hash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "a3_fullSet_rejectsAddedKey": {
+      "description": "Signer authorized {K1}. Attacker resubmits with {K1,K3} (K3 = a victim nullifier). nonce_keys_hash differs, VERIFY refuses, no payment approval, tx invalid, nothing consumed.",
+      "group": "auth",
+      "post": {
+        "nonceManagerStorage": {}
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Single-use-key applications, such as nullifiers, MUST authenticate at least (sender, nonce_keys_hash, nonce_seq == MAX_NONCE_SEQ) in VERIFY and SHOULD bind the canonical signature hash via TXPARAM(0x08).",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": true,
+            "reason": "no payment approval",
+            "revertedFrames": [],
+            "statefullyValid": true,
+            "txValid": false,
+            "verifierAccepts": false
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111",
+              "0x3333"
+            ],
+            "nonce_keys_hash": "0xf9350d9da9101393417bca1bc292fc3c756f9386f84a4e9b404201674afcf86e",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "a4_firstKeyOnly_consumesAddedKey_UNSAFE": {
+      "description": "Same attack against a verifier that checks only TXPARAM_NONCE_KEY_0 == K1: accepted, and K3 is burned without authorization.",
+      "group": "unsafe",
+      "post": {
+        "nonceManagerStorage": {
+          "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5": "0xffffffffffffffff",
+          "0xad705f9969cf9a7f69ad36802fad988e3ef71a2c5e121e8bc1483fb2a8c25c97": "0xffffffffffffffff"
+        }
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Authenticating only TXPARAM_NONCE_KEY_0 is also unsafe when TXPARAM_NONCE_KEY_COUNT > 1, because an attacker could add unauthorized keys that would be consumed by payment approval.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": 0,
+            "consumed": [
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000001111",
+                "slot": "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              },
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000003333",
+                "slot": "0xad705f9969cf9a7f69ad36802fad988e3ef71a2c5e121e8bc1483fb2a8c25c97",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              }
+            ],
+            "decodes": true,
+            "revertedFrames": [],
+            "statefullyValid": true,
+            "txValid": true,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111",
+              "0x3333"
+            ],
+            "nonce_keys_hash": "0xf9350d9da9101393417bca1bc292fc3c756f9386f84a4e9b404201674afcf86e",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "key0": "0x1111",
+            "kind": "firstKeyOnly"
+          }
+        }
+      ]
+    },
+    "a5_maxSeqOnly_acceptsAnySet_UNSAFE": {
+      "description": "Verifier treats nonce_seq == MAX_NONCE_SEQ as authorization: an attacker-chosen {K3,K4} is accepted and burned.",
+      "group": "unsafe",
+      "post": {
+        "nonceManagerStorage": {
+          "0x3b6925479d64a1a9b3bf1f4a6893b03152ea0f92fd57a4c3630b4eed371646d9": "0xffffffffffffffff",
+          "0xad705f9969cf9a7f69ad36802fad988e3ef71a2c5e121e8bc1483fb2a8c25c97": "0xffffffffffffffff"
+        }
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Treating nonce_seq == MAX_NONCE_SEQ alone as authorization is unsafe.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": 0,
+            "consumed": [
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000003333",
+                "slot": "0xad705f9969cf9a7f69ad36802fad988e3ef71a2c5e121e8bc1483fb2a8c25c97",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              },
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000004444",
+                "slot": "0x3b6925479d64a1a9b3bf1f4a6893b03152ea0f92fd57a4c3630b4eed371646d9",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              }
+            ],
+            "decodes": true,
+            "revertedFrames": [],
+            "statefullyValid": true,
+            "txValid": true,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x3333",
+              "0x4444"
+            ],
+            "nonce_keys_hash": "0x38134b54a241c68e456a1c0244b2c1d88cc8ef77d18b9b43c5b021502255279f",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "kind": "maxSeqOnly"
+          }
+        }
+      ]
+    },
+    "a6_fullSet_rejectsSequentialForm": {
+      "description": "Same key set signed as single-use, submitted with nonce_seq = 0 (sequential form). Full-set verifier binds nonce_seq == MAX_NONCE_SEQ, so it refuses.",
+      "group": "auth",
+      "post": {
+        "nonceManagerStorage": {}
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Single-use-key applications, such as nullifiers, MUST authenticate at least (sender, nonce_keys_hash, nonce_seq == MAX_NONCE_SEQ) in VERIFY and SHOULD bind the canonical signature hash via TXPARAM(0x08).",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": true,
+            "reason": "no payment approval",
+            "revertedFrames": [],
+            "statefullyValid": true,
+            "txValid": false,
+            "verifierAccepts": false
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111"
+            ],
+            "nonce_keys_hash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "nonce_seq": "0x0",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "d1_unsortedKeys_rejected": {
+      "description": "{K2,K1} is not strictly increasing: rejected by the decoder.",
+      "group": "decode",
+      "post": {
+        "nonceManagerStorage": {}
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Decoders MUST reject ... nonce_keys is not strictly increasing by numeric value; nonce_keys == [] and nonce_seq == MAX_NONCE_SEQ; len(nonce_keys) > MAX_NONCE_KEYS.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": false,
+            "reason": "nonce_keys not strictly increasing",
+            "revertedFrames": [],
+            "statefullyValid": false,
+            "txValid": false,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x2222",
+              "0x1111"
+            ],
+            "nonce_keys_hash": "0xdcd162333de60818bb19d0c0116eddd0d73bcbe1962f82e3b7e2b95d8ca3a3c7",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0xdcd162333de60818bb19d0c0116eddd0d73bcbe1962f82e3b7e2b95d8ca3a3c7",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "d2_duplicateKey_rejected": {
+      "description": "{K1,K1} is not strictly increasing: rejected by the decoder (a key cannot be counted twice).",
+      "group": "decode",
+      "post": {
+        "nonceManagerStorage": {}
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Decoders MUST reject ... nonce_keys is not strictly increasing by numeric value; nonce_keys == [] and nonce_seq == MAX_NONCE_SEQ; len(nonce_keys) > MAX_NONCE_KEYS.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": false,
+            "reason": "nonce_keys not strictly increasing",
+            "revertedFrames": [],
+            "statefullyValid": false,
+            "txValid": false,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111",
+              "0x1111"
+            ],
+            "nonce_keys_hash": "0xfae618af82061114bb76414ace9680509631ddcf910e3784a5b47d5f2107498c",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0xfae618af82061114bb76414ace9680509631ddcf910e3784a5b47d5f2107498c",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "d3_emptyKeysSingleUse_rejected": {
+      "description": "nonce_keys == [] with nonce_seq == MAX_NONCE_SEQ: rejected by the decoder.",
+      "group": "decode",
+      "post": {
+        "nonceManagerStorage": {}
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Decoders MUST reject ... nonce_keys is not strictly increasing by numeric value; nonce_keys == [] and nonce_seq == MAX_NONCE_SEQ; len(nonce_keys) > MAX_NONCE_KEYS.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": false,
+            "reason": "nonce_keys == [] and nonce_seq == MAX_NONCE_SEQ",
+            "revertedFrames": [],
+            "statefullyValid": false,
+            "txValid": false,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [],
+            "nonce_keys_hash": "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "kind": "maxSeqOnly"
+          }
+        }
+      ]
+    },
+    "d4_seventeenKeys_rejected": {
+      "description": "17 keys > MAX_NONCE_KEYS: rejected by the decoder.",
+      "group": "decode",
+      "post": {
+        "nonceManagerStorage": {}
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Decoders MUST reject ... nonce_keys is not strictly increasing by numeric value; nonce_keys == [] and nonce_seq == MAX_NONCE_SEQ; len(nonce_keys) > MAX_NONCE_KEYS.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": false,
+            "reason": "len(nonce_keys) > MAX_NONCE_KEYS",
+            "revertedFrames": [],
+            "statefullyValid": false,
+            "txValid": false,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1",
+              "0x2",
+              "0x3",
+              "0x4",
+              "0x5",
+              "0x6",
+              "0x7",
+              "0x8",
+              "0x9",
+              "0xa",
+              "0xb",
+              "0xc",
+              "0xd",
+              "0xe",
+              "0xf",
+              "0x10",
+              "0x11"
+            ],
+            "nonce_keys_hash": "0x72616066c8fd1da1822c156b508b916cd60fb4f58767b5eca549e21b03c0c528",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "kind": "maxSeqOnly"
+          }
+        }
+      ]
+    },
+    "r1_bodyRevertsAfterApproval_keysStayConsumed": {
+      "description": "VERIFY approves payment, then the sender frame reverts. The tx is valid, K1 and K2 stay exhausted, and a replay of the same tx is statefully invalid.",
+      "group": "revert",
+      "post": {
+        "nonceManagerStorage": {
+          "0x14f025d6e7dc6691ba526e1dee72ccb2740a17cef5541080c9cfa946da738de3": "0xffffffffffffffff",
+          "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5": "0xffffffffffffffff"
+        }
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Once that frame succeeds, a later frame failure, an atomic batch rollback, or a validation-prefix state restore that discards the transaction body MUST NOT revert it unless the transaction is invalid under EIP-8141.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": 0,
+            "consumed": [
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000001111",
+                "slot": "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              },
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000002222",
+                "slot": "0x14f025d6e7dc6691ba526e1dee72ccb2740a17cef5541080c9cfa946da738de3",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              }
+            ],
+            "decodes": true,
+            "revertedFrames": [
+              1
+            ],
+            "statefullyValid": true,
+            "txValid": true,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": true
+              }
+            ],
+            "nonce_keys": [
+              "0x1111",
+              "0x2222"
+            ],
+            "nonce_keys_hash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        },
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": true,
+            "reason": "nonce key 4369 at 18446744073709551615",
+            "revertedFrames": [],
+            "statefullyValid": false,
+            "txValid": false,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111",
+              "0x2222"
+            ],
+            "nonce_keys_hash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "r2_verifyFrameReverts_noConsumption": {
+      "description": "The only VERIFY frame approves and then reverts: approval discarded, tx invalid, keys untouched.",
+      "group": "revert",
+      "post": {
+        "nonceManagerStorage": {}
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "As in EIP-8141, an approval whose enclosing frame reverts is discarded with that frame's approval context, and a later frame may approve again.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": true,
+            "reason": "no payment approval",
+            "revertedFrames": [
+              0
+            ],
+            "statefullyValid": true,
+            "txValid": false,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": true
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111"
+            ],
+            "nonce_keys_hash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "r3_secondVerifyApprovesAfterRevert": {
+      "description": "First VERIFY frame reverts, a later VERIFY frame approves: consumption happens once, at frame 1.",
+      "group": "revert",
+      "post": {
+        "nonceManagerStorage": {
+          "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5": "0xffffffffffffffff"
+        }
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "As in EIP-8141, an approval whose enclosing frame reverts is discarded with that frame's approval context, and a later frame may approve again.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": 1,
+            "consumed": [
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000001111",
+                "slot": "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              }
+            ],
+            "decodes": true,
+            "revertedFrames": [
+              0
+            ],
+            "statefullyValid": true,
+            "txValid": true,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": true
+              },
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111"
+            ],
+            "nonce_keys_hash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x7aa0c87e626a9bf0b5f494252634c8a4a20787b65b1f352e7fec030f75a265f9",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "s1_preUsedKey_statefullyInvalid": {
+      "description": "K2 already exhausted in pre-state; single-use {K1,K2} is invalid before any frame runs.",
+      "group": "single-use",
+      "post": {
+        "nonceManagerStorage": {
+          "0x14f025d6e7dc6691ba526e1dee72ccb2740a17cef5541080c9cfa946da738de3": "0xffffffffffffffff"
+        }
+      },
+      "pre": {
+        "nonceManagerStorage": {
+          "0x14f025d6e7dc6691ba526e1dee72ccb2740a17cef5541080c9cfa946da738de3": "0xffffffffffffffff"
+        }
+      },
+      "spec": "nonce_seq == MAX_NONCE_SEQ is the single-use form: it requires every selected key to be unused, and consumption exhausts each key.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": true,
+            "reason": "nonce key 8738 at 18446744073709551615",
+            "revertedFrames": [],
+            "statefullyValid": false,
+            "txValid": false,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111",
+              "0x2222"
+            ],
+            "nonce_keys_hash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    },
+    "s2_overlapInOneBlock": {
+      "description": "Tx A {K1,K2} then tx B {K2,K4} from the same sender in one block: A valid, B invalid at its position (K2 exhausted), K4 untouched.",
+      "group": "single-use",
+      "post": {
+        "nonceManagerStorage": {
+          "0x14f025d6e7dc6691ba526e1dee72ccb2740a17cef5541080c9cfa946da738de3": "0xffffffffffffffff",
+          "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5": "0xffffffffffffffff"
+        }
+      },
+      "pre": {
+        "nonceManagerStorage": {}
+      },
+      "spec": "Two frame transactions whose selected key sets overlap for the same sender are valid in one block only if each transaction passes this check against every selected key at its position in block execution order.",
+      "steps": [
+        {
+          "expected": {
+            "approvedInFrame": 0,
+            "consumed": [
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000001111",
+                "slot": "0x81b2a1a86fab33d37131ff02ba29a00b0fd340dc64a347f95539a5fb5d4d27d5",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              },
+              {
+                "key": "0x0000000000000000000000000000000000000000000000000000000000002222",
+                "slot": "0x14f025d6e7dc6691ba526e1dee72ccb2740a17cef5541080c9cfa946da738de3",
+                "value": "0x000000000000000000000000000000000000000000000000ffffffffffffffff"
+              }
+            ],
+            "decodes": true,
+            "revertedFrames": [],
+            "statefullyValid": true,
+            "txValid": true,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x1111",
+              "0x2222"
+            ],
+            "nonce_keys_hash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0x0b3af3affeecec0f8aba4907c4624072c66b1a9165612944082406d51f69b52d",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        },
+        {
+          "expected": {
+            "approvedInFrame": -1,
+            "consumed": [],
+            "decodes": true,
+            "reason": "nonce key 8738 at 18446744073709551615",
+            "revertedFrames": [],
+            "statefullyValid": false,
+            "txValid": false,
+            "verifierAccepts": true
+          },
+          "tx": {
+            "frames": [
+              {
+                "approvePayment": true,
+                "mode": "verify",
+                "reverts": false
+              },
+              {
+                "mode": "sender",
+                "reverts": false
+              }
+            ],
+            "nonce_keys": [
+              "0x2222",
+              "0x4444"
+            ],
+            "nonce_keys_hash": "0xe2a072869ebf53bc52cbaccfff6b1c69b3e30a3f8d67053e990d00de410c3750",
+            "nonce_seq": "0xffffffffffffffff",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          },
+          "verifier": {
+            "keysHash": "0xe2a072869ebf53bc52cbaccfff6b1c69b3e30a3f8d67053e990d00de410c3750",
+            "kind": "fullSet",
+            "sender": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+          }
+        }
+      ]
+    }
+  },
+  "eip": 8250,
+  "model": "ts/src/eip8250Model.ts (reference model of decode, stateful validity, VERIFY authorization and consume_nonce_set; not a client)",
+  "note": "Gas and the legacy nonce path are out of scope. A verifier of kind fullSet stands for VERIFY code that checks a signature over (sender, TXPARAM(0x0E), nonce_seq == MAX_NONCE_SEQ); binding TXPARAM(0x08) as well is recommended and implies it.",
+  "request": "https://ethereum-magicians.org/t/28437/11",
+  "specSource": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8250.md",
+  "version": 1
+}
