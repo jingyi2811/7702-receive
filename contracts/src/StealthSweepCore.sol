@@ -52,10 +52,13 @@ abstract contract StealthSweepCore {
 
     address public immutable SWEEP_IMPL;
     address public immutable REGISTRY;
+    /// @notice Code hash of SWEEP_IMPL, pinned at construction. Drain sweeps revert if the code there differs.
+    bytes32 public immutable SWEEP_IMPL_CODEHASH;
 
     event BatchSwept(address indexed account, uint256 drains, uint256 permits, address feeToken, uint256 fee, address sponsor);
 
     error NotDelegated(address stealth);
+    error DelegateCodeHashMismatch(bytes32 got, bytes32 pinned);
     error FeeTooHigh(uint256 fee, uint256 cap);
     error SponsorNotAllowed(address sponsor);
     error BadPolicy();
@@ -67,6 +70,7 @@ abstract contract StealthSweepCore {
     constructor(address sweepImpl, address registry) {
         SWEEP_IMPL = sweepImpl;
         REGISTRY = registry;
+        SWEEP_IMPL_CODEHASH = sweepImpl.codehash;
     }
 
     /// @notice True if `a` carries an EIP-7702 delegation designator to SWEEP_IMPL.
@@ -108,6 +112,9 @@ abstract contract StealthSweepCore {
     /// @dev A stealth-level fee with feeRecipient == 0 would pay msg.sender, which is this contract. Refuse it.
     function _sweepOne(SweepItem calldata d) internal {
         if (!isSweepDelegated(d.stealth)) revert NotDelegated(d.stealth);
+        // The designator names an address only; also check which code is there.
+        bytes32 got = SWEEP_IMPL.codehash;
+        if (got != SWEEP_IMPL_CODEHASH) revert DelegateCodeHashMismatch(got, SWEEP_IMPL_CODEHASH);
         if (d.sweep.fee != 0 && d.sweep.feeRecipient == address(0)) revert FeeRecipientRequired(d.stealth);
         StealthSweep7702(payable(d.stealth)).sweep(d.sweep, d.sig);
     }
