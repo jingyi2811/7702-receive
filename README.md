@@ -108,7 +108,7 @@ Proposed rules, enforced here and suggested for the SDK docs:
 
 A one-time account uses code that lives at another address. We save a short "fingerprint" (hash) of that code. If the code is not the same, we stop.
 
-- **On the chain:** when `PrivateReceive7702`, `PrivateReceiveModule` or `StealthSinkBatcher` is first put on the chain, it saves the fingerprint as `SWEEP_IMPL_CODEHASH`. If the code is different later, a batch with drain sweeps fails with `DelegateCodeHashMismatch`, and nothing in that batch moves.
+/- **On the chain:** when `PrivateReceive7702`, `PrivateReceiveModule` or `StealthSinkBatcher` is first put on the chain, it compares the code with the reviewed fingerprint (`EXPECTED_RUNTIME_CODEHASH`, also readable as `SWEEP_IMPL_CODEHASH`). If they differ, the deploy fails with `DelegateCodeHashMismatch`. If the code is different later, a batch with drain sweeps fails with `DelegateCodeHashMismatch`, and nothing in that batch moves.
 - **In the wallet:** if you give `assertSelfDelegateSafe` a list of good fingerprints (`pinnedCodeHashes`), it says no to any other code. The error is `unpinned-codehash`.
 - **Update the pin:** change the hash in `StealthSweep7702CodeHash.sol` and `delegateGuard.ts`, then redeploy and sign again.
 
